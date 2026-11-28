@@ -1,0 +1,266 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Muse 多账号工作台</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <div id="app" class="app-shell">
+    <!-- Left Sidebar -->
+    <aside id="sidebar" class="sidebar">
+      <div class="sidebar-header">
+        <div class="brand">
+          <div class="brand-logo">M</div>
+          <div class="brand-text">
+            <div class="brand-title">Muse 工作台</div>
+            <div class="brand-sub">多账号隔离管理</div>
+          </div>
+        </div>
+        <button id="btn-toggle-sidebar" class="icon-btn" title="折叠/展开侧边栏">
+          <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M15 18l-6-6 6-6" />
+          </svg>
+        </button>
+      </div>
+
+      <div class="sidebar-controls">
+        <input id="search-input" class="search-input" type="text" placeholder="搜索账号名称或备注..." />
+        <div class="sidebar-actions-row">
+          <button id="btn-add-account" class="btn btn-primary btn-sm flex-1" title="新增账号 (Ctrl+N)">
+            + 添加账号
+          </button>
+          <button id="btn-launch-all" class="btn btn-secondary btn-sm" title="后台同时启动所有账号">
+            全部启动
+          </button>
+        </div>
+      </div>
+
+      <div id="account-list" class="account-list"></div>
+
+      <div class="sidebar-footer">
+        <button id="btn-settings" class="footer-btn" title="全局代理与系统设置">
+          <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2">
+            <circle cx="12" cy="12" r="3" />
+            <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9c.26.6.85 1 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z" />
+          </svg>
+          <span>全局设置</span>
+        </button>
+        <div class="footer-status" id="running-count-badge">在线: 0</div>
+      </div>
+    </aside>
+
+    <!-- Main Right Area -->
+    <main class="main-area">
+      <!-- Top Toolbar -->
+      <header class="toolbar">
+        <div class="toolbar-left">
+          <button id="btn-back" class="icon-btn" title="后退" disabled>
+            <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2">
+              <path d="M19 12H5M12 19l-7-7 7-7" />
+            </svg>
+          </button>
+          <button id="btn-forward" class="icon-btn" title="前进" disabled>
+            <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2">
+              <path d="M5 12h14M12 5l7 7-7 7" />
+            </svg>
+          </button>
+          <button id="btn-reload" class="icon-btn" title="刷新当前账号 (Ctrl+R)" disabled>
+            <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2">
+              <path d="M23 4v6h-6M1 20v-6h6" />
+              <path d="M3.51 9a9 9 0 0 1 14.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0 0 20.49 15" />
+            </svg>
+          </button>
+          <button id="btn-home" class="icon-btn" title="返回账号主页" disabled>
+            <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2">
+              <path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z" />
+              <polyline points="9 22 9 12 15 12 15 22" />
+            </svg>
+          </button>
+        </div>
+
+        <div class="url-bar-wrap">
+          <span id="active-account-pill" class="account-pill hidden">未选择账号</span>
+          <input id="url-input" class="url-input" type="text" placeholder="选择左侧账号后显示当前网址..." disabled />
+          <span id="loading-spinner" class="spinner hidden"></span>
+        </div>
+
+        <div class="toolbar-right">
+          <button id="btn-zoom-out" class="icon-btn" title="缩小" disabled>−</button>
+          <button id="btn-zoom-reset" class="icon-btn text-xs" title="重置缩放" disabled>100%</button>
+          <button id="btn-zoom-in" class="icon-btn" title="放大" disabled>+</button>
+          <div class="toolbar-divider"></div>
+          <button id="btn-popout" class="icon-btn" title="弹出独立窗口（支持多账号并排显示）" disabled>
+            <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2">
+              <path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6" />
+              <polyline points="15 3 21 3 21 9" />
+              <line x1="10" y1="14" x2="21" y2="3" />
+            </svg>
+          </button>
+          <button id="btn-clear-session" class="icon-btn danger-hover" title="清除当前账号登录缓存/Cookie" disabled>
+            <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2">
+              <polyline points="3 6 5 6 21 6" />
+              <path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2" />
+            </svg>
+          </button>
+          <button id="btn-devtools" class="icon-btn" title="打开开发者工具" disabled>
+            <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2">
+              <polyline points="16 18 22 12 16 6" />
+              <polyline points="8 6 2 12 8 18" />
+            </svg>
+          </button>
+        </div>
+      </header>
+
+      <!-- Placeholder Stage (visible when no account is selected or modal is open) -->
+      <section id="empty-stage" class="empty-stage">
+        <div class="welcome-card">
+          <div class="welcome-icon">M</div>
+          <h1>Muse 多账号桌面工作台</h1>
+          <p class="welcome-desc">
+            每个账号均运行在完全独立的浏览器沙盒分区中，Cookie、本地存储与代理互不干扰，支持多账号同时在线、秒级切换与独立窗口并排操作。
+          </p>
+          <div class="feature-grid">
+            <div class="feature-item">
+              <strong>独立会话隔离</strong>
+              <span>各账号登录态持久化保存，重启免重复登录</span>
+            </div>
+            <div class="feature-item">
+              <strong>独立 / 全局代理</strong>
+              <span>支持为每个账号单独配置 HTTP / SOCKS5 代理</span>
+            </div>
+            <div class="feature-item">
+              <strong>多窗口并排</strong>
+              <span>支持将任意账号弹出为独立窗口同时对照操作</span>
+            </div>
+            <div class="feature-item">
+              <strong>快捷键切换</strong>
+              <span>Ctrl + 1~9 快速切换账号，Ctrl + N 新增账号</span>
+            </div>
+          </div>
+          <div class="welcome-actions">
+            <button id="btn-welcome-start" class="btn btn-primary">打开第一个账号</button>
+            <button id="btn-welcome-add" class="btn btn-secondary">+ 新建账号配置</button>
+          </div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <!-- Add / Edit Account Modal -->
+  <div id="account-modal" class="modal-backdrop hidden">
+    <div class="modal-dialog">
+      <div class="modal-header">
+        <h2 id="account-modal-title">添加 Muse 账号</h2>
+        <button class="icon-btn modal-close" data-close="account-modal">✕</button>
+      </div>
+      <form id="account-form" class="modal-body">
+        <input type="hidden" id="acc-id" />
+
+        <div class="form-group">
+          <label for="acc-name">账号名称 <span class="req">*</span></label>
+          <input id="acc-name" type="text" required placeholder="例如：Muse 主号 / 工作号 / 备用号3" />
+        </div>
+
+        <div class="form-group">
+          <label for="acc-note">备注信息（选填）</label>
+          <input id="acc-note" type="text" placeholder="例如：绑定邮箱前缀、额度周期等备忘" />
+        </div>
+
+        <div class="form-group">
+          <label for="acc-url">登录入口网址</label>
+          <input id="acc-url" type="url" placeholder="https://www.muse.ai" />
+          <div class="preset-row">
+            <button type="button" class="chip-btn" data-url="https://www.muse.ai">Muse 官网 (www.muse.ai)</button>
+            <button type="button" class="chip-btn" data-url="https://platform.muse.ai/login">Muse Connector Platform</button>
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label for="acc-proxy">独立代理（选填，留空则使用全局设置或系统代理）</label>
+          <input id="acc-proxy" type="text" placeholder="例如：http://127.0.0.1:7890 或 socks5://user:pass@ip:port" />
+        </div>
+
+        <div class="form-group">
+          <label>标识颜色</label>
+          <div id="color-swatches" class="color-swatches">
+            <button type="button" class="swatch active" data-color="#6366f1" style="background:#6366f1"></button>
+            <button type="button" class="swatch" data-color="#10b981" style="background:#10b981"></button>
+            <button type="button" class="swatch" data-color="#f59e0b" style="background:#f59e0b"></button>
+            <button type="button" class="swatch" data-color="#ec4899" style="background:#ec4899"></button>
+            <button type="button" class="swatch" data-color="#06b6d4" style="background:#06b6d4"></button>
+            <button type="button" class="swatch" data-color="#8b5cf6" style="background:#8b5cf6"></button>
+            <button type="button" class="swatch" data-color="#ef4444" style="background:#ef4444"></button>
+            <button type="button" class="swatch" data-color="#3b82f6" style="background:#3b82f6"></button>
+          </div>
+        </div>
+
+        <details class="advanced-section">
+          <summary>高级选项（自定义 User-Agent）</summary>
+          <div class="form-group mt-8">
+            <label for="acc-ua">独立 User-Agent（选填）</label>
+            <input id="acc-ua" type="text" placeholder="留空则使用默认 Windows Chrome UA" />
+          </div>
+        </details>
+
+        <div class="modal-footer">
+          <button type="button" class="btn btn-secondary" data-close="account-modal">取消</button>
+          <button type="submit" class="btn btn-primary">保存账号</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Global Settings Modal -->
+  <div id="settings-modal" class="modal-backdrop hidden">
+    <div class="modal-dialog">
+      <div class="modal-header">
+        <h2>全局设置与数据管理</h2>
+        <button class="icon-btn modal-close" data-close="settings-modal">✕</button>
+      </div>
+      <form id="settings-form" class="modal-body">
+        <div class="form-group">
+          <label for="set-default-url">默认新建账号网址</label>
+          <input id="set-default-url" type="url" placeholder="https://www.muse.ai" />
+        </div>
+
+        <div class="form-group">
+          <label for="set-global-proxy">全局默认代理（选填，留空则跟随 Windows 系统代理）</label>
+          <input id="set-global-proxy" type="text" placeholder="例如：http://127.0.0.1:7890 或 socks5://127.0.0.1:10808" />
+        </div>
+
+        <div class="form-group">
+          <label for="set-ua">默认 User-Agent</label>
+          <input id="set-ua" type="text" />
+        </div>
+
+        <div class="form-group checkbox-row">
+          <input id="set-tray" type="checkbox" />
+          <label for="set-tray">点击关闭按钮时最小化到系统托盘（保持多账号后台在线）</label>
+        </div>
+
+        <div class="data-box">
+          <div class="data-box-label">数据存储目录</div>
+          <div id="data-path-text" class="data-path"></div>
+          <div class="data-actions">
+            <button type="button" id="btn-open-data-dir" class="btn btn-secondary btn-sm">打开数据目录</button>
+            <button type="button" id="btn-export-accounts" class="btn btn-secondary btn-sm">导出账号配置</button>
+            <button type="button" id="btn-import-accounts" class="btn btn-secondary btn-sm">导入账号配置</button>
+          </div>
+        </div>
+
+        <div class="modal-footer">
+          <button type="button" class="btn btn-secondary" data-close="settings-modal">取消</button>
+          <button type="submit" class="btn btn-primary">保存设置</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Toast Container -->
+  <div id="toast-container" class="toast-container"></div>
+
+  <script src="renderer.js"></script>
+</body>
+</html>

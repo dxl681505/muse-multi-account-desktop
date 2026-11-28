@@ -1,0 +1,57 @@
+{
+  "name": "muse-multi-account-desktop",
+  "productName": "Muse多账号工作台",
+  "version": "1.0.0",
+  "description": "Windows 桌面版 Muse 多账号同时登录与隔离管理平台",
+  "main": "main.js",
+  "scripts": {
+    "start": "electron .",
+    "build:win": "electron-builder --win"
+  },
+  "devDependencies": {
+    "electron": "^32.2.0",
+    "electron-builder": "^25.1.8"
+  },
+  "build": {
+    "appId": "com.musebox.multiaccount.desktop",
+    "productName": "Muse多账号工作台",
+    "directories": {
+      "output": "dist"
+    },
+    "files": [
+      "main.js",
+      "preload.js",
+      "renderer/**/*",
+      "assets/**/*",
+      "package.json"
+    ],
+    "win": {
+      "icon": "assets/icon.ico",
+      "target": [
+        {
+          "target": "portable",
+          "arch": [
+            "x64"
+          ]
+        },
+        {
+          "target": "nsis",
+          "arch": [
+            "x64"
+          ]
+        }
+      ]
+    },
+    "portable": {
+      "artifactName": "Muse多账号工作台-${version}-绿色便携版.exe"
+    },
+    "nsis": {
+      "oneClick": false,
+      "allowToChangeInstallationDirectory": true,
+      "createDesktopShortcut": true,
+      "createStartMenuShortcut": true,
+      "shortcutName": "Muse多账号工作台",
+      "artifactName": "Muse多账号工作台-${version}-安装版.exe"
+    }
+  }
+}
