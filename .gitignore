@@ -1,5 +1,6 @@
 node_modules/
 dist/
+成品/
 data/
 *.exe
 *.log

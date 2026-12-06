@@ -1,0 +1,49 @@
+name: Build Windows Installer & Portable
+
+on:
+  push:
+    tags:
+      - 'v*'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build-win:
+    runs-on: windows-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+          cache: 'npm'
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Syntax check
+        run: npm run check
+
+      - name: Build Windows Installer & Portable EXE
+        run: npm run build:win
+
+      - name: Upload build artifacts
+        uses: actions/upload-artifact@v4
+        with:
+          name: muse-multi-account-desktop-win-x64
+          path: |
+            dist/Muse多账号工作台-*-安装版.exe
+            dist/Muse多账号工作台-*-绿色便携版.exe
+
+      - name: Create GitHub Release
+        if: startsWith(github.ref, 'refs/tags/v')
+        uses: softprops/action-gh-release@v2
+        with:
+          files: |
+            dist/Muse多账号工作台-*-安装版.exe
+            dist/Muse多账号工作台-*-绿色便携版.exe
+          generate_release_notes: true

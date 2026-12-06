@@ -12,6 +12,7 @@
   --accent-hover: #4f46e5;
   --success: #10b981;
   --danger: #ef4444;
+  --danger-hover: #dc2626;
   --sidebar-w: 256px;
   --toolbar-h: 48px;
 }
@@ -195,7 +196,7 @@ html, body {
   border-radius: 8px;
   cursor: pointer;
   border: 1px solid transparent;
-  transition: background 0.12s ease, border-color 0.12s ease;
+  transition: background 0.12s ease, border-color 0.12s ease, opacity 0.12s ease;
 }
 
 .account-item:hover {
@@ -205,6 +206,18 @@ html, body {
 .account-item.active {
   background: rgba(99, 102, 241, 0.16);
   border-color: rgba(99, 102, 241, 0.55);
+}
+
+.account-item.dragging {
+  opacity: 0.45;
+}
+
+.account-item.drag-over-top {
+  border-top: 2px solid var(--accent);
+}
+
+.account-item.drag-over-bottom {
+  border-bottom: 2px solid var(--accent);
 }
 
 .account-avatar {
@@ -367,6 +380,7 @@ html, body {
 
 .toolbar {
   height: var(--toolbar-h);
+  min-height: var(--toolbar-h);
   padding: 0 12px;
   background: #131c2e;
   border-bottom: 1px solid var(--border);
@@ -444,6 +458,42 @@ html, body {
   to { transform: rotate(360deg); }
 }
 
+/* ---------- Find Bar (36px height matches FIND_BAR_HEIGHT in main.js) ---------- */
+.find-bar {
+  height: 36px;
+  min-height: 36px;
+  padding: 0 12px;
+  background: #162035;
+  border-bottom: 1px solid var(--border);
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.find-input {
+  width: 240px;
+  max-width: 50%;
+  height: 26px;
+  background: var(--bg-input);
+  border: 1px solid var(--border);
+  border-radius: 5px;
+  color: var(--text-primary);
+  padding: 0 9px;
+  font-size: 12px;
+  outline: none;
+}
+
+.find-input:focus {
+  border-color: var(--accent);
+}
+
+.find-count {
+  font-size: 11px;
+  color: var(--text-secondary);
+  min-width: 48px;
+  text-align: center;
+}
+
 /* ---------- Buttons ---------- */
 .btn {
   border: none;
@@ -456,6 +506,11 @@ html, body {
   font-family: inherit;
 }
 
+.btn:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+}
+
 .btn-sm {
   padding: 5px 10px;
   font-size: 12px;
@@ -466,7 +521,7 @@ html, body {
   color: #fff;
 }
 
-.btn-primary:hover {
+.btn-primary:hover:not(:disabled) {
   background: var(--accent-hover);
 }
 
@@ -476,8 +531,17 @@ html, body {
   border: 1px solid var(--border);
 }
 
-.btn-secondary:hover {
+.btn-secondary:hover:not(:disabled) {
   background: var(--bg-surface-hover);
+}
+
+.btn-danger {
+  background: var(--danger);
+  color: #fff;
+}
+
+.btn-danger:hover:not(:disabled) {
+  background: var(--danger-hover);
 }
 
 .icon-btn {
@@ -604,7 +668,7 @@ html, body {
 }
 
 .modal-dialog {
-  width: 500px;
+  width: 520px;
   max-width: 92vw;
   max-height: 90vh;
   overflow-y: auto;
@@ -612,6 +676,10 @@ html, body {
   border: 1px solid var(--border);
   border-radius: 12px;
   box-shadow: 0 20px 50px rgba(0, 0, 0, 0.55);
+}
+
+.modal-dialog-sm {
+  width: 420px;
 }
 
 .modal-header {
@@ -629,6 +697,43 @@ html, body {
 
 .modal-body {
   padding: 18px 20px;
+}
+
+.confirm-message {
+  color: var(--text-secondary);
+  line-height: 1.6;
+  white-space: pre-line;
+  margin-bottom: 18px;
+}
+
+.version-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  background: var(--bg-input);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 8px 12px;
+  margin-bottom: 12px;
+}
+
+.version-badge {
+  font-size: 12px;
+  color: var(--text-secondary);
+}
+
+.update-box {
+  background: rgba(99, 102, 241, 0.12);
+  border: 1px solid rgba(99, 102, 241, 0.35);
+  border-radius: 8px;
+  padding: 10px 12px;
+  margin-bottom: 14px;
+  font-size: 12px;
+  line-height: 1.5;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
 }
 
 .form-group {
@@ -657,6 +762,23 @@ html, body {
 
 .form-group input:focus {
   border-color: var(--accent);
+}
+
+.input-with-btn {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+}
+
+.input-with-btn input {
+  flex: 1;
+}
+
+.hint-text {
+  margin-top: 5px;
+  font-size: 11px;
+  color: var(--text-muted);
+  word-break: break-all;
 }
 
 .req {
@@ -771,6 +893,7 @@ html, body {
   flex-direction: column;
   gap: 8px;
   z-index: 2000;
+  max-width: 380px;
 }
 
 .toast {
@@ -782,6 +905,9 @@ html, body {
   border-radius: 8px;
   font-size: 12px;
   box-shadow: 0 8px 24px rgba(0, 0, 0, 0.45);
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
 }
 
 .toast.error {
@@ -790,4 +916,45 @@ html, body {
 
 .toast.success {
   border-left-color: var(--success);
+}
+
+.toast-header {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.toast-close {
+  background: transparent;
+  border: none;
+  color: var(--text-muted);
+  cursor: pointer;
+  font-size: 12px;
+  line-height: 1;
+}
+
+.toast-close:hover {
+  color: var(--text-primary);
+}
+
+.toast-actions {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.toast-link-btn {
+  background: rgba(99, 102, 241, 0.16);
+  border: 1px solid rgba(99, 102, 241, 0.35);
+  color: #c7d2fe;
+  border-radius: 5px;
+  padding: 3px 8px;
+  font-size: 11px;
+  cursor: pointer;
+}
+
+.toast-link-btn:hover {
+  background: rgba(99, 102, 241, 0.28);
+  color: #fff;
 }

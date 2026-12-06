@@ -1,12 +1,19 @@
 {
   "name": "muse-multi-account-desktop",
   "productName": "Muse多账号工作台",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "description": "Windows 桌面版 Muse 多账号同时登录与隔离管理平台",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/dxl681505/muse-multi-account-desktop.git"
+  },
   "main": "main.js",
   "scripts": {
     "start": "electron .",
-    "build:win": "electron-builder --win"
+    "check": "node --check main.js && node --check preload.js && node --check renderer/renderer.js",
+    "build:win": "electron-builder --win",
+    "build:installer": "electron-builder --win nsis",
+    "build:portable": "electron-builder --win portable"
   },
   "devDependencies": {
     "electron": "^32.2.0",
@@ -47,10 +54,23 @@
     },
     "nsis": {
       "oneClick": false,
+      "perMachine": false,
+      "allowElevation": false,
       "allowToChangeInstallationDirectory": true,
       "createDesktopShortcut": true,
       "createStartMenuShortcut": true,
       "shortcutName": "Muse多账号工作台",
+      "installerIcon": "assets/icon.ico",
+      "uninstallerIcon": "assets/icon.ico",
+      "installerHeaderIcon": "assets/icon.ico",
+      "deleteAppDataOnUninstall": false,
+      "runAfterFinish": true,
+      "unicode": true,
+      "installerLanguages": [
+        "zh_CN"
+      ],
+      "language": "2052",
+      "include": "build/installer.nsh",
       "artifactName": "Muse多账号工作台-${version}-安装版.exe"
     }
   }

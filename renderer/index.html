@@ -87,10 +87,19 @@
         </div>
 
         <div class="toolbar-right">
+          <button id="btn-find" class="icon-btn" title="页内搜索 (Ctrl+F)" disabled>
+            <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2">
+              <circle cx="11" cy="11" r="8" />
+              <line x1="21" y1="21" x2="16.65" y2="16.65" />
+            </svg>
+          </button>
           <button id="btn-zoom-out" class="icon-btn" title="缩小" disabled>−</button>
           <button id="btn-zoom-reset" class="icon-btn text-xs" title="重置缩放" disabled>100%</button>
           <button id="btn-zoom-in" class="icon-btn" title="放大" disabled>+</button>
           <div class="toolbar-divider"></div>
+          <button id="btn-external-browser" class="btn btn-secondary btn-sm" title="用本机独立 Chrome/Edge 隔离窗口打开（支持 Google 登录）" disabled>
+            Chrome 登录
+          </button>
           <button id="btn-popout" class="icon-btn" title="弹出独立窗口（支持多账号并排显示）" disabled>
             <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2">
               <path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6" />
@@ -113,30 +122,39 @@
         </div>
       </header>
 
+      <!-- In-page Find Bar -->
+      <div id="find-bar" class="find-bar hidden">
+        <input id="find-input" class="find-input" type="text" placeholder="在当前账号页面内查找关键词..." />
+        <span id="find-count" class="find-count">0 / 0</span>
+        <button id="btn-find-prev" class="icon-btn" title="上一个 (Shift+Enter)">↑</button>
+        <button id="btn-find-next" class="icon-btn" title="下一个 (Enter)">↓</button>
+        <button id="btn-find-close" class="icon-btn" title="关闭搜索 (Esc)">✕</button>
+      </div>
+
       <!-- Placeholder Stage (visible when no account is selected or modal is open) -->
       <section id="empty-stage" class="empty-stage">
         <div class="welcome-card">
           <div class="welcome-icon">M</div>
           <h1>Muse 多账号桌面工作台</h1>
           <p class="welcome-desc">
-            每个账号均运行在完全独立的浏览器沙盒分区中，Cookie、本地存储与代理互不干扰，支持多账号同时在线、秒级切换与独立窗口并排操作。
+            每个账号均运行在完全独立的浏览器沙盒分区中，Cookie、本地存储与代理互不干扰，支持多账号同时在线、秒级切换、独立窗口并排与本机 Chrome/Edge 隔离启动。
           </p>
           <div class="feature-grid">
             <div class="feature-item">
               <strong>独立会话隔离</strong>
-              <span>各账号登录态持久化保存，重启免重复登录</span>
+              <span>各账号登录态持久化保存，重启自动恢复上次工作区</span>
             </div>
             <div class="feature-item">
               <strong>独立 / 全局代理</strong>
-              <span>支持为每个账号单独配置 HTTP / SOCKS5 代理</span>
+              <span>支持单账号 HTTP / SOCKS5 代理及独立 Chrome 隔离登录</span>
             </div>
             <div class="feature-item">
-              <strong>多窗口并排</strong>
-              <span>支持将任意账号弹出为独立窗口同时对照操作</span>
+              <strong>拖拽排序与并排</strong>
+              <span>支持左侧账号自由拖拽排序，任意账号弹出独立窗口</span>
             </div>
             <div class="feature-item">
-              <strong>快捷键切换</strong>
-              <span>Ctrl + 1~9 快速切换账号，Ctrl + N 新增账号</span>
+              <strong>快捷键与搜索</strong>
+              <span>Ctrl + 1~9 快速切号，Ctrl + N 新建，Ctrl + F 页内搜索</span>
             </div>
           </div>
           <div class="welcome-actions">
@@ -220,6 +238,12 @@
         <button class="icon-btn modal-close" data-close="settings-modal">✕</button>
       </div>
       <form id="settings-form" class="modal-body">
+        <div class="version-bar">
+          <span id="app-version-badge" class="version-badge">v1.1.0</span>
+          <button type="button" id="btn-check-update" class="btn btn-secondary btn-sm">检查更新</button>
+        </div>
+        <div id="update-result-box" class="update-box hidden"></div>
+
         <div class="form-group">
           <label for="set-default-url">默认新建账号网址</label>
           <input id="set-default-url" type="url" placeholder="https://www.muse.ai" />
@@ -233,6 +257,25 @@
         <div class="form-group">
           <label for="set-ua">默认 User-Agent</label>
           <input id="set-ua" type="text" />
+        </div>
+
+        <div class="form-group checkbox-row">
+          <input id="set-external-browser" type="checkbox" />
+          <label for="set-external-browser">点击账号时默认用本机独立 Chrome/Edge 隔离窗口打开（解决 Google 登录拦截）</label>
+        </div>
+
+        <div class="form-group">
+          <label for="set-browser-path">独立浏览器路径（选填，留空自动检测本机 Chrome / Edge）</label>
+          <div class="input-with-btn">
+            <input id="set-browser-path" type="text" placeholder="例如：C:\Program Files\Google\Chrome\Application\chrome.exe" />
+            <button type="button" id="btn-browse-browser" class="btn btn-secondary btn-sm">浏览...</button>
+          </div>
+          <div id="detected-browser-hint" class="hint-text"></div>
+        </div>
+
+        <div class="form-group checkbox-row">
+          <input id="set-auto-launch" type="checkbox" />
+          <label for="set-auto-launch">Windows 开机自动启动（打包安装后生效）</label>
         </div>
 
         <div class="form-group checkbox-row">
@@ -255,6 +298,23 @@
           <button type="submit" class="btn btn-primary">保存设置</button>
         </div>
       </form>
+    </div>
+  </div>
+
+  <!-- Custom Confirm Modal -->
+  <div id="confirm-modal" class="modal-backdrop hidden">
+    <div class="modal-dialog modal-dialog-sm">
+      <div class="modal-header">
+        <h2 id="confirm-title">确认操作</h2>
+        <button id="btn-confirm-x" class="icon-btn modal-close" type="button">✕</button>
+      </div>
+      <div class="modal-body">
+        <p id="confirm-message" class="confirm-message"></p>
+        <div class="modal-footer">
+          <button type="button" id="btn-confirm-cancel" class="btn btn-secondary">取消</button>
+          <button type="button" id="btn-confirm-ok" class="btn btn-primary">确定</button>
+        </div>
+      </div>
     </div>
   </div>
 
